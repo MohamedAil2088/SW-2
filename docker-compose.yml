@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  # MongoDB Container Shared for all Microservices
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27018:27017"
+
+  # Eureka Discovery Server
+  eureka-server:
+    build: ./eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      - EUREKA_INSTANCE_HOSTNAME=eureka-server
+
+  # API Gateway
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      - eureka-server
+
+  # User Service
+  user-service:
+    build: ./user-service
+    ports:
+      - "8081:8081"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/ecommerce_users
+    depends_on:
+      - eureka-server
+      - mongodb
+
+  # Product Service
+  product-service:
+    build: ./product-service
+    ports:
+      - "8082:8082"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/ecommerce_products
+    depends_on:
+      - eureka-server
+      - mongodb
+
+  # Cart Service
+  cart-service:
+    build: ./cart-service
+    ports:
+      - "8083:8083"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/ecommerce_cart
+    depends_on:
+      - eureka-server
+      - mongodb
+
+  # Order Service
+  order-service:
+    build: ./order-service
+    ports:
+      - "8084:8084"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/ecommerce_orders
+    depends_on:
+      - eureka-server
+      - mongodb

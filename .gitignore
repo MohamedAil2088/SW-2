@@ -1,0 +1,14 @@
+node_modules/
+target/
+.env
+.idea/
+.vscode/
+*.log
+*.jar
+*.war
+.DS_Store
+.next/
+out/
+build/
+dist/
+coverage/
